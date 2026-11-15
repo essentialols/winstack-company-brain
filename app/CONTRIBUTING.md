@@ -5,20 +5,11 @@ in a pull request, and the conventions the codebase follows.
 
 ## Getting set up
 
-```bash
-git clone <your-fork>
-cd app-starter
-pnpm bootstrap
-pnpm dev
-```
+Fork and clone the repository, then follow
+[Requirements](README.md#requirements) and [Setup](README.md#setup) in the README.
 
-`pnpm bootstrap` copies the env files, starts Postgres, Redis, and Mailpit,
-applies migrations, and seeds demo data. It is safe to re-run — it never
-overwrites an existing env file.
-
-You need Node 22+, pnpm 8+, and Docker (or Podman). You do **not** need any
-third-party accounts — Postgres, Redis, and Mailpit all run locally, and every
-external integration is optional. See
+You do **not** need any third-party accounts — Postgres, Redis, and Mailpit all
+run locally, and every external integration is optional. See
 [`docs/integrations.md`](./docs/integrations.md) if you need one of them.
 
 ## Before you open a pull request
@@ -49,35 +40,13 @@ not an OWNER` beats `test updateOrganization`.
 
 ## Conventions
 
-[`AGENTS.md`](./AGENTS.md) has the full set, written so a coding assistant can
-pick them up as context, and [`docs/adr/`](./docs/adr/README.md) records why
-the architectural decisions were made. If a change works against one of those
-records, say so in the PR — reversing a decision is fine, doing it by accident
-is not. The short version:
+[`AGENTS.md`](./AGENTS.md) has the conventions for the stack, backend, frontend,
+shared code and multi-tenancy, written so a coding assistant can pick them up as
+context. [`docs/adr/`](./docs/adr/README.md) records why the architectural
+decisions were made. If a change works against one of those records, say so in
+the PR — reversing a decision is fine, doing it by accident is not.
 
-**Backend (`apps/api`)** — one NestJS module per domain. Controllers route,
-services hold logic. Every request body is a DTO validated with
-`class-validator`. Files are kebab-case, classes PascalCase, booleans start
-with a verb (`isLoading`, `canDelete`). Prefer soft deletes.
-
-**Frontend (`apps/web`)** — Tailwind for styling, `cn()` over ternaries in
-class strings. Components are `const` arrow functions, handlers prefixed
-`handle`. Use the shared components in `components/ui`; don't reinvent them.
-Interactive elements need keyboard and ARIA support.
-
-**Shared code** — types and constants used by both apps go in
-`packages/shared`, not duplicated.
-
-### Multi-tenancy
-
-Every organization-scoped query **must** filter by `organizationId`. Never rely
-on an id being unguessable. `ProjectsService` is the reference implementation:
-it loads records by id _and_ organization so a valid id from another tenant
-reads as 404 rather than leaking that the record exists.
-
-Role checks live in the service layer, not in a guard, because the organization
-id usually arrives as a route parameter that has to be resolved against the
-caller first. See [`docs/roles-and-permissions-guide.md`](./docs/roles-and-permissions-guide.md).
+For role checks, see [`docs/roles-and-permissions-guide.md`](./docs/roles-and-permissions-guide.md).
 
 ## Database changes
 
