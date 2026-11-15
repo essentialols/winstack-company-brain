@@ -11,7 +11,7 @@ import type {
 import { apiClient, API_BASE_URL } from './api-client';
 import { authStorage } from './auth-storage';
 
-/** Body of PATCH /organizations/:orgId/brains/:brainId (SPEC.md). */
+/** Body of PATCH /organizations/:orgId/brains/:brainId. */
 export interface UpdateBrainInput {
   name?: string;
   frequency?: DigestFrequency;
@@ -21,7 +21,7 @@ export interface UpdateBrainInput {
   podcastMinutes?: number;
 }
 
-/** GET/PATCH /me/digest-preferences. Not in packages/shared; shape taken from SPEC.md. */
+/** GET/PATCH /me/digest-preferences. Not in packages/shared; mirrors the API's digest-preferences service. */
 export interface DigestPreferencesDto {
   wantsRead: boolean;
   wantsListen: boolean;

@@ -10,6 +10,23 @@ too much between products for a starter to choose for you.
 It ships with one small example vertical — Projects — so the patterns are
 visible end to end without burying them in a domain you have to delete.
 
+## Outside-In Brain
+
+This checkout builds Outside-In Brain on the starter. People save what they see
+while browsing (one click in the Chrome extension, or a pasted link or text on
+the website) into a shared brain for their organization. On each brain's
+schedule, once or twice a week, the digest pipeline turns everything saved since
+the last issue into an issue: five takeaways with fold-out detail and a podcast
+of about ten minutes by default, in two voices. Members get it by email and in
+the app. Saving is click-only, never automatic.
+
+Where the details live: [DEPLOY.md](DEPLOY.md) for hosting,
+[apps/pipeline/README.md](apps/pipeline/README.md) for issue generation,
+[apps/extension/README.md](apps/extension/README.md) for the Chrome extension,
+[DEMO.md](DEMO.md) for the no-login demo, and [design/BRIEF.md](design/BRIEF.md)
+for the visual tokens. The API's routes are in Swagger, and the data model is in
+[`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma).
+
 ## What you get
 
 |                    |                                                                                   |
