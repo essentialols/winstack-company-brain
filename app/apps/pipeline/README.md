@@ -19,6 +19,8 @@ pnpm --filter @app-starter/pipeline run dev                       # long-running
 
 `.env` in `apps/pipeline` is loaded automatically; real env vars take precedence. `PIPELINE_SECRET` must match the API's `PIPELINE_SECRET`. `--brain` adds `?force=<id>`, so the API returns that brain even when it is not due.
 
+To run Triggerware locally too, start it with `triggerware start` (macOS and Windows installers are in the tw2-sdks README) and set `TRIGGERWARE_URL=localhost:5221`.
+
 The worker serves a small HTTP API on `PORT`:
 
 - `GET /health`: liveness check, including Triggerware connection state.
@@ -41,19 +43,6 @@ The worker serves a small HTTP API on `PORT`:
 
 See `.env.example`. Required: `API_URL`, `PIPELINE_SECRET`, `ANTHROPIC_API_KEY`. For audio, set `OPENAI_API_KEY`, or set `TTS_PROVIDER=elevenlabs` and `ELEVENLABS_API_KEY`.
 
-## Deploy on Railway (pipeline and Triggerware side by side)
+## Deploy
 
-1. **Pipeline service.** Create a new service from this repo. Set the root directory to the monorepo root (`app/`) and the config file to `apps/pipeline/railway.json`. It builds `apps/pipeline/Dockerfile`. Add the env vars from `.env.example`. Set `API_URL` to the API's URL (or `http://<api>.railway.internal:<port>/api`).
-2. **Triggerware service.** Create a second service in the same project, built from `apps/pipeline/triggerware/Dockerfile`. It installs the server and the `tw` CLI with the official installer:
-   ```sh
-   curl -fsSL https://tw2-releases.s3.us-east-2.amazonaws.com/install.sh | sh
-   curl -fsSL https://tw2-releases.s3.us-east-2.amazonaws.com/cli/install.sh | sh
-   triggerware start   # SDK TCP endpoint on :5221
-   ```
-   Add a volume so Triggerware's table and trigger definitions survive redeploys. Prompt-defined tables need Triggerware's agent provider. Set it once with `triggerware help` or the configuration API (`agent_provider`, `agent_model`, `agent_api_key`).
-3. Wire them up over private networking:
-   - `TRIGGERWARE_URL=<triggerware-service>.railway.internal:5221`
-   - `PIPELINE_SELF_URL=http://<pipeline-service>.railway.internal:${PORT}`, so `oib_runs` can read `/runs`.
-   - For a remote, public Triggerware, use a `wss://` URL and set `TRIGGERWARE_API_KEY`.
-
-Locally, run `triggerware start` (macOS/Windows installers are in the tw2-sdks README) and set `TRIGGERWARE_URL=localhost:5221`.
+Railway setup for the pipeline and the Triggerware service is in [DEPLOY.md](../../DEPLOY.md), section 4.

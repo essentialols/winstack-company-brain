@@ -27,9 +27,9 @@ New service from this repo. In its settings, pick the Dockerfile builder, use th
 ## 3. Web (Vercel)
 Import the repo with root directory `app/apps/web`. Set `NEXT_PUBLIC_API_URL` to the Railway API URL, without the `/api` suffix.
 
-## 4. Pipeline (Railway)
-New service with Dockerfile `apps/pipeline/Dockerfile` and build context `app/`. Set these env vars:
-- `API_URL` (`https://<api>/api`)
+## 4. Pipeline and Triggerware (Railway)
+New service from this repo. Set the Dockerfile to `apps/pipeline/Dockerfile`, the config file to `apps/pipeline/railway.json`, and the build context to `app/`. Set these env vars:
+- `API_URL` (`https://<api>/api`, or `http://<api>.railway.internal:<port>/api` over private networking)
 - `PIPELINE_SECRET`
 - `ANTHROPIC_API_KEY`
 - `TTS_PROVIDER` with `OPENAI_API_KEY`, or the `ELEVENLABS_*` keys
@@ -38,10 +38,21 @@ New service with Dockerfile `apps/pipeline/Dockerfile` and build context `app/`.
 For a demo, publish an issue right away with:
 `pnpm --filter @app-starter/pipeline run once -- --brain <brainId>`
 
+Triggerware is optional. It runs as a second service in the same project, built from `apps/pipeline/triggerware/Dockerfile`. That image installs the server and the `tw` CLI with the official installer:
+```sh
+curl -fsSL https://tw2-releases.s3.us-east-2.amazonaws.com/install.sh | sh
+curl -fsSL https://tw2-releases.s3.us-east-2.amazonaws.com/cli/install.sh | sh
+triggerware start   # SDK TCP endpoint on :5221
+```
+Add a volume so Triggerware's table and trigger definitions survive redeploys. Prompt-defined tables need Triggerware's agent provider: set `agent_provider`, `agent_model` and `agent_api_key` with `triggerware help` or the configuration API.
+
+Wire the two services over private networking:
+- `TRIGGERWARE_URL=<triggerware-service>.railway.internal:5221`
+- `PIPELINE_SELF_URL=http://<pipeline-service>.railway.internal:${PORT}`, so the `oib_runs` table can read `/runs`
+- For a remote, public Triggerware, use a `wss://` URL and set `TRIGGERWARE_API_KEY`
+
 ## 5. Extension
-1. In Chrome, open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and select `apps/extension`.
-2. On the web app's `/extension` page, create a key.
-3. Paste the key and the API URL into the extension's options.
+Load it and connect it as described in [apps/extension/README.md](apps/extension/README.md). The key comes from the web app's `/extension` page.
 
 ## Not verified yet
 - The API is type-checked except for Prisma models, because the Prisma engines couldn't be downloaded in the build sandbox. Run `pnpm --filter @app-starter/api exec prisma generate && pnpm verify` locally first.
